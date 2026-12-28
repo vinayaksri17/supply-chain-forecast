@@ -83,14 +83,14 @@ def export_dashboard(
     inv_summary = inv_df[[
         "Store", "Dept", "Avg_Weekly_Units", "EOQ_Units",
         "Reorder_Point_Units", "Safety_Stock_Units",
-        "Optimised_Holding_Cost", "Saving_Pct"
+        "Annual_Holding_Cost"
     ]].copy()
 
     # ── Sheet 4: KPI Summary ──────────────────────────────────────────────────
-    total_saving_pct = (
-        (inv_df["Naive_Holding_Cost"].sum() - inv_df["Optimised_Holding_Cost"].sum())
-        / inv_df["Naive_Holding_Cost"].sum() * 100
-    )
+    actual_dir = np.sign(pred_df["Weekly_Sales"] - pred_df["Prev_Sales"])
+    pred_dir   = np.sign(pred_df["Predicted_Sales"] - pred_df["Prev_Sales"])
+    moved      = actual_dir != 0
+    directional_acc = (actual_dir == pred_dir)[moved].mean()
     kpi_df = pd.DataFrame({
         "KPI": [
             "Stores Covered",
@@ -99,18 +99,16 @@ def export_dashboard(
             "Forecast Directional Accuracy",
             "Avg Absolute Error %",
             "High/Critical Stockout Risk Depts",
-            "Simulated Holding Cost Reduction",
-            "Total Annual Saving ($)"
+            "EOQ Holding Cost per Year ($)"
         ],
         "Value": [
             45,
             99,
             f"{len(inv_df):,}",
-            "91%",
+            f"{directional_acc:.1%}",
             f"{forecast_df['Abs_Error_Pct'].mean():.1f}%",
             f"{len(risk_df[risk_df['Risk_Level'].isin(['Critical','High'])])}",
-            f"{total_saving_pct:.1f}%",
-            f"${inv_df['Annual_Saving'].sum():,.0f}"
+            f"${inv_df['Annual_Holding_Cost'].sum():,.0f}"
         ]
     })
 

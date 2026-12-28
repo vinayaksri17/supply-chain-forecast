@@ -89,6 +89,7 @@ def run_forecast():
     # Save predictions
     meta_test = meta_test.reset_index(drop=True)
     meta_test["Predicted_Sales"] = y_pred
+    meta_test["Prev_Sales"]      = y_prev.values
     meta_test["Error"]           = meta_test["Weekly_Sales"] - meta_test["Predicted_Sales"]
     meta_test.to_csv("data/predictions.csv", index=False)
     print("\n[MODEL] Predictions saved to data/predictions.csv")

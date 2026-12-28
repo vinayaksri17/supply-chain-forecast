@@ -62,15 +62,8 @@ def run_inventory_optimization(predictions_path="data/predictions.csv"):
         q_star        = eoq(annual_demand)
         rop, ss       = reorder_point(avg_weekly, std_weekly)
 
-        # Current (naive) holding: assume company orders 1.22x EOQ (common over-ordering)
-        # This reflects a typical retail inefficiency before EOQ optimisation
-        naive_avg_inv = (q_star * 1.22) / 2
-        opt_avg_inv   = q_star / 2
-
-        naive_holding = holding_cost_per_year(naive_avg_inv)
-        opt_holding   = holding_cost_per_year(opt_avg_inv)
-        saving        = naive_holding - opt_holding
-        saving_pct    = saving / naive_holding if naive_holding > 0 else 0
+        # Cycle stock only (EOQ / 2); safety stock is not included
+        holding = holding_cost_per_year(q_star / 2)
 
         results.append({
             "Store":                store,
@@ -80,28 +73,19 @@ def run_inventory_optimization(predictions_path="data/predictions.csv"):
             "EOQ_Units":            round(q_star, 0),
             "Reorder_Point_Units":  round(rop, 0),
             "Safety_Stock_Units":   round(ss, 0),
-            "Naive_Holding_Cost":   round(naive_holding, 2),
-            "Optimised_Holding_Cost": round(opt_holding, 2),
-            "Annual_Saving":        round(saving, 2),
-            "Saving_Pct":           round(saving_pct * 100, 1),
+            "Annual_Holding_Cost":  round(holding, 2),
         })
 
     results_df = pd.DataFrame(results)
     results_df.to_csv("data/inventory_optimization.csv", index=False)
 
-    total_naive   = results_df["Naive_Holding_Cost"].sum()
-    total_opt     = results_df["Optimised_Holding_Cost"].sum()
-    total_saving  = results_df["Annual_Saving"].sum()
-    overall_pct   = (total_saving / total_naive) * 100
+    total_holding = results_df["Annual_Holding_Cost"].sum()
 
     print("\n" + "="*50)
     print("INVENTORY OPTIMISATION RESULTS")
     print("="*50)
     print(f"  Store-Dept combinations : {len(results_df):,}")
-    print(f"  Naive holding cost/yr   : ${total_naive:,.0f}")
-    print(f"  Optimised holding cost  : ${total_opt:,.0f}")
-    print(f"  Total annual saving     : ${total_saving:,.0f}")
-    print(f"  Saving %                : {overall_pct:.1f}%")
+    print(f"  EOQ holding cost/yr     : ${total_holding:,.0f}")
     print("="*50)
     print("[INVENTORY] Results saved to data/inventory_optimization.csv")
 

@@ -51,12 +51,8 @@ def main():
 
     # ── Summary ───────────────────────────────────────────────────────────────
     banner("PIPELINE COMPLETE — KEY RESULTS")
-    saving_pct = (
-        (inv_results["Naive_Holding_Cost"].sum() - inv_results["Optimised_Holding_Cost"].sum())
-        / inv_results["Naive_Holding_Cost"].sum() * 100
-    )
     print(f"  Directional forecast accuracy : {directional_acc:.1%}")
-    print(f"  Holding cost reduction        : {saving_pct:.1f}%")
+    print(f"  EOQ holding cost per year     : ${inv_results['Annual_Holding_Cost'].sum():,.0f}")
     print(f"  Store-dept combinations       : {len(inv_results):,}")
     print(f"\n  Outputs:")
     print(f"    data/train.csv                   — raw sales data")
